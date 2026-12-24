@@ -23,15 +23,13 @@ struct FlagsRegister{
 impl Registers {
     fn get_af(&self) -> u16 {
         (self.a as u16) << 8
-        | self.f as u16
     }
     fn set_af(&mut self, value: u16) {
         self.a = ((value >> 0xFF00) >> 8) as u8;
-        self.f = (value & 0xFF) as u8;
     }
     fn get_bc(&self) -> u16 {
         (self.b as u16) << 8
-        | self.c as u16
+            | self.c as u16
     }
     fn set_bc(&mut self, value: u16) {
         self.b = ((value >> 0xFF00) >> 8) as u8;
@@ -56,16 +54,16 @@ impl Registers {
 }
 
 impl std::convert::From<FlagsRegister> for u8 {
-    fn from(flags: FlagsRegister) -> u8 {
+    fn from(flag: FlagsRegister) -> u8 {
         (if flag.zero       { 1 } else { 0 }) << ZERO_FLAG_BYTE_POS |
-        (if flag.subtract   { 1 } else { 0 }) << SUBTRACT_FLAG_BYTE_POS |
-        (if flag.half_carry { 1 } else { 0 }) << HALF_FLAG_BYTE_POS |
-        (if flag.carry      { 1 } else { 0 }) << CARRY_FLAG_BYTE_POS
+            (if flag.subtract   { 1 } else { 0 }) << SUBTRACT_FLAG_BYTE_POS |
+            (if flag.half_carry { 1 } else { 0 }) << HALF_FLAG_BYTE_POS |
+            (if flag.carry      { 1 } else { 0 }) << CARRY_FLAG_BYTE_POS
     }
 }
 
 impl std::convert::From<u8> for FlagsRegister {
-    fn from(byte: u8) -> self {
+    fn from(byte: u8) -> Self {
         let zero = ((byte >> ZERO_FLAG_BYTE_POS) & 0b1) != 0;
         let subtract = ((byte >> SUBTRACT_FLAG_BYTE_POS) & 0b1) != 0;
         let half_carry = ((byte >> HALF_FLAG_BYTE_POS) & 0b1) != 0;
