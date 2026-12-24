@@ -13,6 +13,7 @@ struct Registers {
     h: u8,
     l: u8,
 }
+#[derive(Clone, Copy)]
 struct FlagsRegister{
     zero: bool,
     subtract: bool,
@@ -23,16 +24,18 @@ struct FlagsRegister{
 impl Registers {
     fn get_af(&self) -> u16 {
         (self.a as u16) << 8
+        | (u8::from(self.f) as u16)
     }
     fn set_af(&mut self, value: u16) {
-        self.a = ((value >> 0xFF00) >> 8) as u8;
+        self.a = ((value & 0xFF00) >> 8) as u8;
+        self.f = FlagsRegister::from((value & 0xFF) as u8);
     }
     fn get_bc(&self) -> u16 {
         (self.b as u16) << 8
             | self.c as u16
     }
     fn set_bc(&mut self, value: u16) {
-        self.b = ((value >> 0xFF00) >> 8) as u8;
+        self.b = ((value & 0xFF00) >> 8) as u8;
         self.c = (value & 0xFF) as u8;
     }
     fn get_de(&self) -> u16 {
@@ -40,7 +43,7 @@ impl Registers {
             | self.e as u16
     }
     fn set_de(&mut self, value: u16) {
-        self.d = ((value >> 0xFF00) >> 8) as u8;
+        self.d = ((value & 0xFF00) >> 8) as u8;
         self.e = (value & 0xFF) as u8;
     }
     fn get_hl(&self) -> u16 {
@@ -48,7 +51,7 @@ impl Registers {
             | self.l as u16
     }
     fn set_hl(&mut self, value: u16) {
-        self.h = ((value >> 0xFF00) >> 8) as u8;
+        self.h = ((value & 0xFF00) >> 8) as u8;
         self.l = (value & 0xFF) as u8;
     }
 }
