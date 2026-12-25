@@ -6,6 +6,16 @@ pub enum Instruction {
     SUB(ArithmeticTarget),
     SBC(ArithmeticTarget),
     JP(JumpTest),
+    LD(LoadType),
+}
+pub enum LoadByteTarget {
+    A, B, C, D, E, H, L, HLI
+}
+pub enum LoadByteSource {
+    A, B, C, D, E, H, L, D8, HLI
+}
+pub enum LoadType {
+    Byte(LoadByteTarget, LoadByteSource),
 }
 
 pub enum JumpTest {

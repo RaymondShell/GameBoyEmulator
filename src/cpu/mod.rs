@@ -4,7 +4,7 @@ pub mod flags_register;
 
 use crate::cpu::instructions::JumpTest;
 use crate::cpu::register::Registers;
-use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction};
+use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction, LoadType, LoadByteSource, LoadByteTarget};
 use crate::memory_bus::{MemoryBus};
 
 macro_rules! manipulate_8bit_register {
@@ -110,7 +110,28 @@ impl CPU {
                 };
                 self.jump(jump_condition)
             }
+            Instruction::LD(load_type) => {
+                match load_type {
+                    LoadType::Byte(target, source) => {
+                        let source_value = match source {
+                            LoadByteSource::A => self.registers.a,
+                            LoadByteSource::HLI => self.bus.read_byte(self.registers.get_hl()),
+                            _ => { panic!("TODO: implement other sources")}
+                        };
+                        match target {
+                            LoadByteTarget::A => self.registers.a = source_value,
+                            LoadByteTarget::HLI => self.bus.write_byte(self.registers.get_hl(), source_value),
+                            _ => { panic!("TODO: implement other sources")}
+                        };
+                        match source {
+                            LoadByteSource::D8 => (self.pc.wrapping_add(2), 1),
+                            _                  => (self.pc.wrapping_add(1), 0)
+                         }
+                    }
+                }
+            }
         }
+
     }
     #[inline(always)]
     fn jump(&mut self, should_jump: bool) -> (u16, u8) {
