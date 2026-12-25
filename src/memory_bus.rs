@@ -56,6 +56,16 @@ pub struct MemoryBus {
 }
 
 impl MemoryBus {
+    pub fn new() -> MemoryBus {
+        MemoryBus {
+            boot_rom: None,
+            rom_bank_0: [0; ROM_BANK_0_SIZE],
+            rom_bank_n: [0; ROM_BANK_N_SIZE],
+            external_ram: [0; EXTERNAL_RAM_SIZE],
+            working_ram: [0; WORKING_RAM_SIZE],
+            zero_page: [0; ZERO_PAGE_SIZE],
+        }
+    }
     pub fn step(&mut self, cycles: u8) {
 
     }
@@ -74,6 +84,26 @@ impl MemoryBus {
             EXTERNAL_RAM_BEGIN..=EXTERNAL_RAM_END => self.external_ram[address - EXTERNAL_RAM_BEGIN],
             WORKING_RAM_BEGIN..=WORKING_RAM_END => self.working_ram[address - WORKING_RAM_BEGIN],
             ZERO_PAGE_BEGIN..=ZERO_PAGE_END => self.zero_page[address - ZERO_PAGE_BEGIN],
+            _ => 0 // TODO: finish all cases
         }
+    }
+    pub fn write_byte(&mut self, address: u16, value: u8) {
+        let address = address as usize;
+        match address {
+            EXTERNAL_RAM_BEGIN..=EXTERNAL_RAM_END => self.external_ram[address - EXTERNAL_RAM_BEGIN] = value,
+            WORKING_RAM_BEGIN..=WORKING_RAM_END => self.working_ram[address - WORKING_RAM_BEGIN] = value,
+            _ => () // TODO: finish all cases
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn test_write_and_read_byte() {
+        let mut bus = MemoryBus::new();
+        bus.write_byte(0xC000, 0x42);
+        assert_eq!(bus.read_byte(0xC000), 0x42);
     }
 }
