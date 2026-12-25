@@ -59,6 +59,8 @@ impl CPU {
             panic!("Unknown instruction found for: 0x{:x}", instruction_byte)
         };
 
+        self.pc = next_pc;
+
         self.bus.step(cycles);
         cycles
     }
