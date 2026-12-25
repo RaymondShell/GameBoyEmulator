@@ -1,6 +1,10 @@
 
 pub enum Instruction {
     ADD(ArithmeticTarget),
+    ADC(ArithmeticTarget),
+    SUB(ArithmeticTarget),
+    SBC(ArithmeticTarget),
+
 }
 
 pub enum ArithmeticTarget {

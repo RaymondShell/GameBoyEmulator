@@ -46,6 +46,15 @@ impl CPU {
             Instruction::ADD(target) => {
                 arithmetic_instruction!(target, self.add_without_carry => a)
             }
+            Instruction::ADC(target) => {
+                arithmetic_instruction!(target, self.add_with_carry => a)
+            }
+            Instruction::SUB(target) => {
+                arithmetic_instruction!(target, self.sub_without_carry => a)
+            }
+            Instruction::SBC(target) => {
+                arithmetic_instruction!(target, self.sub_with_carry => a)
+            }
             _ => { /* TODO: support more instructions */ }
         }
     }
@@ -72,5 +81,25 @@ impl CPU {
         self.registers.f.half_carry =
             ((self.registers.a & 0xF) + (value & 0xF) + additional_carry) > 0xF;
         add2
+    }
+    fn sub_without_carry(&mut self, value: u8) -> u8 {
+        self.sub(value, false)
+    }
+    fn sub_with_carry(&mut self, value: u8) -> u8 {
+        self.sub(value, true)
+    }
+    fn sub(&mut self, value: u8, sub_carry: bool) -> u8 {
+        let additional_carry = if sub_carry &&  self.registers.f.carry {
+            1
+        } else {
+            0
+        };
+        let (sub, carry) = self.registers.a.overflowing_sub(value);
+        let (sub2, carry2) = sub.overflowing_sub(additional_carry);
+        self.registers.f.zero = sub2 == 0;
+        self.registers.f.subtract = true;
+        self.registers.f.carry = carry || carry2; //if borrowing from bit4
+        self.registers.f.half_carry = (self.registers.a & 0xF) < (value & 0xF) + additional_carry; //set if borrow e.g. if A < r8
+        sub2
     }
 }
