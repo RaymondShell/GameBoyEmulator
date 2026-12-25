@@ -115,23 +115,39 @@ impl CPU {
                     LoadType::Byte(target, source) => {
                         let source_value = match source {
                             LoadByteSource::A => self.registers.a,
+                            LoadByteSource::B => self.registers.b,
+                            LoadByteSource::C => self.registers.c,
+                            LoadByteSource::D => self.registers.d,
+                            LoadByteSource::E => self.registers.e,
+                            LoadByteSource::H => self.registers.h,
+                            LoadByteSource::L => self.registers.l,
+                            LoadByteSource::D8 => self.read_next_byte(),
                             LoadByteSource::HLI => self.bus.read_byte(self.registers.get_hl()),
-                            _ => { panic!("TODO: implement other sources")}
                         };
                         match target {
                             LoadByteTarget::A => self.registers.a = source_value,
+                            LoadByteTarget::B => self.registers.b = source_value,
+                            LoadByteTarget::C => self.registers.c = source_value,
+                            LoadByteTarget::D => self.registers.d = source_value,
+                            LoadByteTarget::E => self.registers.e = source_value,
+                            LoadByteTarget::H => self.registers.h = source_value,
+                            LoadByteTarget::L => self.registers.l = source_value,
                             LoadByteTarget::HLI => self.bus.write_byte(self.registers.get_hl(), source_value),
-                            _ => { panic!("TODO: implement other sources")}
                         };
                         match source {
-                            LoadByteSource::D8 => (self.pc.wrapping_add(2), 1),
-                            _                  => (self.pc.wrapping_add(1), 0)
+                            LoadByteSource::D8 => (self.pc.wrapping_add(2), 8),
+                            LoadByteSource::HLI => (self.pc.wrapping_add(1), 8),
+                            _                  => (self.pc.wrapping_add(1), 4)
                          }
                     }
                 }
             }
         }
 
+    }
+    #[inline(always)]
+    fn read_next_byte(&mut self) -> u8 {
+        self.bus.read_byte(self.pc + 1)
     }
     #[inline(always)]
     fn jump(&mut self, should_jump: bool) -> (u16, u8) {
