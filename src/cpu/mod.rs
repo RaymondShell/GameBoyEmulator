@@ -172,4 +172,26 @@ mod tests {
         cpu.step();
         assert_eq!(cpu.registers.a, 8);
     }
+    #[test]
+    fn test_pc_incrementing() {
+        let mut cpu = CPU::new();
+        cpu.bus.write_byte(0xC000, 0x80);
+        cpu.pc = 0xC000;
+        let old_pc = cpu.pc;
+        cpu.registers.a = 5;
+        cpu.registers.b = 3;
+        cpu.step();
+        assert_eq!(cpu.pc, old_pc + 1);
+    }
+    #[test]
+    fn test_add_with_carry() {
+        let mut cpu = CPU::new();
+        cpu.bus.write_byte(0xC000, 0x88);
+        cpu.pc = 0xC000;
+        cpu.registers.a = 3;
+        cpu.registers.b = 5;
+        cpu.registers.f.carry = true;
+        cpu.step();
+        assert_eq!(cpu.registers.a, 9);
+    }
 }
