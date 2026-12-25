@@ -71,3 +71,19 @@ impl Instruction {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn decode_add_b_non_prefixed() {
+        let instruction = Instruction::from_byte(0x80, false);
+        assert!(matches!(
+            Some(Instruction::ADD(ArithmeticTarget::B)),
+            instruction
+        ));
+    }
+
+
+}
