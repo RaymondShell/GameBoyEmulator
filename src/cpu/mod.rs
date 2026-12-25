@@ -37,9 +37,18 @@ macro_rules! arithmetic_instruction {
 
 struct CPU {
     registers: register::Registers,
-    sp: u16
+    sp: u16,
+    pc: u16,
+    bus: MemoryBus,
 }
-
+struct MemoryBus {
+    memory: [u8; 0xFFFF]
+}
+impl MemoryBus {
+    fn read_byte(&self, address: u16) -> u8 {
+        self.memory[address as usize]
+    }
+}
 impl CPU {
     fn execute(&mut self, instruction: Instruction) {
         match instruction {
