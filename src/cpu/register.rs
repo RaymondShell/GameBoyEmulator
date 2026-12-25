@@ -12,6 +12,18 @@ pub(super) struct Registers {
 }
 
 impl Registers {
+    pub(super) fn new() -> Registers {
+        Registers {
+            a: 0,
+            b: 0,
+            c: 0,
+            d: 0,
+            e: 0,
+            f: FlagsRegister{zero: false, subtract: false, half_carry: false, carry: false},
+            h: 0,
+            l: 0,
+        }
+    }
     pub(super) fn get_af(&self) -> u16 {
         (self.a as u16) << 8
         | (u8::from(self.f) as u16)
