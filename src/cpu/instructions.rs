@@ -8,7 +8,7 @@ pub enum Instruction {
 }
 
 pub enum ADDHLTarget {
-    AF, BC, DE, HL
+    BC, DE, HL, SP
 }
 pub enum ArithmeticTarget {
     A, B, C, D, E, H, L,
