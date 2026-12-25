@@ -1,6 +1,8 @@
 pub mod register;
 pub mod instructions;
 pub mod flags_register;
+
+use crate::cpu::register::Registers;
 use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction};
 use crate::memory_bus::{MemoryBus};
 
@@ -46,6 +48,14 @@ struct CPU {
     bus: MemoryBus,
 }
 impl CPU {
+    fn new() -> CPU {
+        CPU {
+            registers: Registers::new(),
+            sp: 0,
+            pc: 0,
+            bus: MemoryBus::new()
+        }
+    }
     fn step(&mut self) -> u8 {
         let mut instruction_byte = self.bus.read_byte(self.pc);
 
@@ -89,7 +99,6 @@ impl CPU {
             Instruction::SBC(target) => {
                 arithmetic_instruction!(target, self.sub_with_carry => a)
             }
-            _ => { /* TODO: support more instructions */ }
         }
     }
     #[inline(always)]
@@ -147,5 +156,20 @@ impl CPU {
         self.registers.f.carry = carry || carry2; //if borrowing from bit4
         self.registers.f.half_carry = (self.registers.a & 0xF) < (value & 0xF) + additional_carry; //set if borrow e.g. if A < r8
         sub2
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn test_add_without_carry() {
+        let mut cpu = CPU::new();
+        cpu.bus.write_byte(0xC000, 0x80);
+        cpu.pc = 0xC000;
+        cpu.registers.a = 5;
+        cpu.registers.b = 3;
+        cpu.step();
+        assert_eq!(cpu.registers.a, 8);
     }
 }
