@@ -25,7 +25,7 @@ impl Instruction {
 
     fn from_byte_prefixed(byte: u8) -> Option<Instruction> {
         match byte {
-            _ => { Some(Instruction::ADD(ArithmeticTarget::B))/* TODO: finish prefixed bytes */ }
+            _ => { None/* TODO: finish prefixed bytes */ }
         }
     }
     fn from_byte_not_prefixed(byte: u8) -> Option<Instruction> {
@@ -67,7 +67,7 @@ impl Instruction {
             0x9D => Some(Instruction::SBC(ArithmeticTarget::L)),
             0x9F => Some(Instruction::SBC(ArithmeticTarget::A)),
 
-            _ => { Some(Instruction::ADD(ArithmeticTarget::B))/* TODO: Finish non-prefixed bytes */ }
+            _ => { None/* TODO: Finish non-prefixed bytes */ }
         }
     }
 }
