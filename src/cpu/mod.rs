@@ -18,8 +18,6 @@ macro_rules! manipulate_8bit_register {
         }
     };
 }
-macro_rules! manipulate_16bit_register {
-}
 macro_rules! arithmetic_instruction {
     // Macro pattern for matching a register and then manipulating it
     ( $register:ident, $self:ident.$inst:ident => a) => {
@@ -39,6 +37,7 @@ macro_rules! arithmetic_instruction {
 
 struct CPU {
     registers: register::Registers,
+    sp: u16
 }
 
 impl CPU {
@@ -55,6 +54,7 @@ impl CPU {
                     ADDHLTarget::BC => self.registers.get_bc(),
                     ADDHLTarget::DE => self.registers.get_de(),
                     ADDHLTarget::HL => self.registers.get_hl(),
+                    ADDHLTarget::SP => self.sp,
                 };
                 let result = self.addhl(value);
                 self.registers.set_hl(result);
@@ -96,7 +96,7 @@ impl CPU {
         let hl = self.registers.get_hl();
         let (addhl, carry) = hl.overflowing_add(value);
         self.registers.f.subtract = false;
-        self.registers.f.carry = carry || carry2;
+        self.registers.f.carry = carry;
         self.registers.f.half_carry =
             ((self.registers.get_hl() & 0x0FFF) + (value & 0x0FFF)) > 0x0FFF;
         addhl
