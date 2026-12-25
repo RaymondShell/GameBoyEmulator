@@ -2,6 +2,7 @@ pub mod register;
 pub mod instructions;
 pub mod flags_register;
 use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction};
+use crate::memory_bus::{MemoryBus};
 
 macro_rules! manipulate_8bit_register {
     ($self:ident : $getter:ident => $inst:ident) => {
@@ -31,6 +32,9 @@ macro_rules! arithmetic_instruction {
                 ArithmeticTarget::H => manipulate_8bit_register!($self: h => $inst => a),
                 ArithmeticTarget::L => manipulate_8bit_register!($self: l => $inst => a),
             }
+            match $register {
+                _ => ($self.pc.wrapping_add(1), 4)
+            }
         }
     }
 }
@@ -41,16 +45,24 @@ struct CPU {
     pc: u16,
     bus: MemoryBus,
 }
-struct MemoryBus {
-    memory: [u8; 0xFFFF]
-}
-impl MemoryBus {
-    fn read_byte(&self, address: u16) -> u8 {
-        self.memory[address as usize]
-    }
-}
 impl CPU {
-    fn execute(&mut self, instruction: Instruction) {
+    fn step(&mut self) -> u8 {
+        let mut instruction_byte = self.bus.read_byte(self.pc);
+
+        let prefixed = instruction_byte == 0xCB;
+        if prefixed {
+            instruction_byte = self.bus.read_byte(self.pc + 1);
+        }
+        let (next_pc, mut cycles) = if let Some(instruction) = Instruction::from_byte(instruction_byte, prefixed) {
+            self.execute(instruction)
+        } else {
+            panic!("Unknown instruction found for: 0x{:x}", instruction_byte)
+        };
+
+        self.bus.step(cycles);
+        cycles
+    }
+    fn execute(&mut self, instruction: Instruction) -> (u16, u8) {
         match instruction {
             Instruction::ADD(target) => {
                 arithmetic_instruction!(target, self.add_without_carry => a)
@@ -67,6 +79,7 @@ impl CPU {
                 };
                 let result = self.addhl(value);
                 self.registers.set_hl(result);
+                (self.pc.wrapping_add(1), 8)
             }
             Instruction::SUB(target) => {
                 arithmetic_instruction!(target, self.sub_without_carry => a)
