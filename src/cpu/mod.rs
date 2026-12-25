@@ -156,7 +156,7 @@ impl CPU {
         }
 
     }
-    #[[inline(always)]]
+    #[inline(always)]
     fn read_next_word(&mut self) -> u16 {
         ((self.bus.read_byte(self.pc + 2) as u16) << 8) | (self.bus.read_byte(self.pc + 1) as u16)
     }
