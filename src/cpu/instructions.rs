@@ -5,6 +5,15 @@ pub enum Instruction {
     ADDHL(ADDHLTarget),
     SUB(ArithmeticTarget),
     SBC(ArithmeticTarget),
+    JP(JumpTest),
+}
+
+pub enum JumpTest {
+    NotZero,
+    Zero,
+    NotCarry,
+    Carry,
+    Always
 }
 
 pub enum ADDHLTarget {

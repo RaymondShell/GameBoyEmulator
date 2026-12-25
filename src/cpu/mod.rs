@@ -2,6 +2,7 @@ pub mod register;
 pub mod instructions;
 pub mod flags_register;
 
+use crate::cpu::instructions::JumpTest;
 use crate::cpu::register::Registers;
 use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction};
 use crate::memory_bus::{MemoryBus};
@@ -99,6 +100,26 @@ impl CPU {
             Instruction::SBC(target) => {
                 arithmetic_instruction!(target, self.sub_with_carry => a)
             }
+            Instruction::JP(test) => {
+                let jump_condition = match test {
+                    JumpTest::NotZero => !self.registers.f.zero,
+                    JumpTest::NotCarry => !self.registers.f.carry,
+                    JumpTest::Zero => self.registers.f.zero,
+                    JumpTest::Carry => self.registers.f.carry,
+                    JumpTest::Always => true
+                };
+                self.jump(jump_condition)
+            }
+        }
+    }
+    #[inline(always)]
+    fn jump(&mut self, should_jump: bool) -> (u16, u8) {
+        if should_jump {
+            let least_significant_byte = self.bus.read_byte(self.pc + 1) as u16;
+            let most_significant_byte = self.bus.read_byte(self.pc + 2) as u16;
+            ((most_significant_byte << 8) | least_significant_byte, 2)
+        } else {
+            (self.pc.wrapping_add(3), 2)
         }
     }
     #[inline(always)]
