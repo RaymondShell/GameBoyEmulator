@@ -17,9 +17,9 @@ pub enum ArithmeticTarget {
 impl Instruction {
     pub fn from_byte(byte: u8, prefixed: bool) -> Option<Instruction> {
         if prefixed {
-            Instruction::from_byte_prefixed(byte);
+            Instruction::from_byte_prefixed(byte)
         } else {
-            Instruction::from_byte_not_prefixed(byte);
+            Instruction::from_byte_not_prefixed(byte)
         }
     }
 
