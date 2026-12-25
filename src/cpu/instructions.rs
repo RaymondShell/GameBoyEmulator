@@ -14,8 +14,19 @@ pub enum LoadByteTarget {
 pub enum LoadByteSource {
     A, B, C, D, E, H, L, D8, HLI
 }
+pub enum LoadWordTarget {
+    BC, DE, HL, SP, D8, HLI
+}
+pub enum LoadWordSource {
+    BC, DE, HL, SP, D8, HLI
+}
 pub enum LoadType {
     Byte(LoadByteTarget, LoadByteSource),
+    Word(LoadWordTarget, LoadWordSource),
+    AFromIndirect(LoadByteTarget, LoadByteSource),
+    IndirectFromA(LoadByteTarget, LoadByteSource),
+    AFromByteAddress(LoadByteTarget, LoadByteSource),
+    ByteAddressFromA(LoadByteTarget, LoadByteSource),
 }
 
 pub enum JumpTest {
