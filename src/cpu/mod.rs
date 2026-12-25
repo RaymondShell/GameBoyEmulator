@@ -1,7 +1,7 @@
 pub mod register;
 pub mod instructions;
 pub mod flags_register;
-use self::instructions::{ArithmeticTarget, Instruction};
+use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction};
 
 macro_rules! manipulate_8bit_register {
     ($self:ident : $getter:ident => $inst:ident) => {
@@ -18,7 +18,8 @@ macro_rules! manipulate_8bit_register {
         }
     };
 }
-
+macro_rules! manipulate_16bit_register {
+}
 macro_rules! arithmetic_instruction {
     // Macro pattern for matching a register and then manipulating it
     ( $register:ident, $self:ident.$inst:ident => a) => {
@@ -48,6 +49,15 @@ impl CPU {
             }
             Instruction::ADC(target) => {
                 arithmetic_instruction!(target, self.add_with_carry => a)
+            }
+            Instruction::ADDHL(target) => {
+                let value = match target {
+                    ADDHLTarget::BC => self.registers.get_bc(),
+                    ADDHLTarget::DE => self.registers.get_de(),
+                    ADDHLTarget::HL => self.registers.get_hl(),
+                };
+                let result = self.addhl(value);
+                self.registers.set_hl(result);
             }
             Instruction::SUB(target) => {
                 arithmetic_instruction!(target, self.sub_without_carry => a)
@@ -82,12 +92,24 @@ impl CPU {
             ((self.registers.a & 0xF) + (value & 0xF) + additional_carry) > 0xF;
         add2
     }
+    fn addhl(&mut self, value: u16) -> u16 {
+        let hl = self.registers.get_hl();
+        let (addhl, carry) = hl.overflowing_add(value);
+        self.registers.f.subtract = false;
+        self.registers.f.carry = carry || carry2;
+        self.registers.f.half_carry =
+            ((self.registers.get_hl() & 0x0FFF) + (value & 0x0FFF)) > 0x0FFF;
+        addhl
+    }
+    #[inline(always)]
     fn sub_without_carry(&mut self, value: u8) -> u8 {
         self.sub(value, false)
     }
+    #[inline(always)]
     fn sub_with_carry(&mut self, value: u8) -> u8 {
         self.sub(value, true)
     }
+    #[inline(always)]
     fn sub(&mut self, value: u8, sub_carry: bool) -> u8 {
         let additional_carry = if sub_carry &&  self.registers.f.carry {
             1
