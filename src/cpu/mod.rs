@@ -135,9 +135,9 @@ impl CPU {
                             LoadByteTarget::HLI => self.bus.write_byte(self.registers.get_hl(), source_value),
                         };
                         match source {
-                            LoadByteSource::D8 => (self.pc.wrapping_add(2), 8),
-                            LoadByteSource::HLI => (self.pc.wrapping_add(1), 8),
-                            _                  => (self.pc.wrapping_add(1), 4)
+                            LoadByteSource::D8 => (self.pc.wrapping_add(2), 12),
+                            LoadByteSource::HLI => (self.pc.wrapping_add(1), 12),
+                            _                  => (self.pc.wrapping_add(1), 8)
                          }
                     }
                 }
