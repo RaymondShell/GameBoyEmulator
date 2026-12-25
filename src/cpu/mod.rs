@@ -4,7 +4,7 @@ pub mod flags_register;
 
 use crate::cpu::instructions::JumpTest;
 use crate::cpu::register::Registers;
-use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction, LoadType, LoadByteSource, LoadByteTarget, LoadWordTarget, LoadWordSource};
+use self::instructions::{ADDHLTarget, ArithmeticTarget, Instruction, LoadType, LoadByteSource, LoadByteTarget, LoadWordTarget};
 use crate::memory_bus::{MemoryBus};
 
 macro_rules! manipulate_8bit_register {
@@ -141,32 +141,24 @@ impl CPU {
                         }
 
                     }
-                    LoadType::Word(target, source) => {
-                        let source_value = match source {
-                            LoadWordSource::BC => self.registers.get_bc(),
-                            LoadWordSource::DE => self.registers.get_de(),
-                            LoadWordSource::HL => self.registers.get_hl(),
-                            LoadWordSource::SP => self.sp,
-                            LoadWordSource::D8 => self.read_next_byte() as u16,
-                            LoadWordSource::HLI => self.bus.read_byte(self.registers.get_hl()) as u16
-                        };
+                    LoadType::Word(target) => {
+                        let word = self.read_next_word();
                         match target {
-                            LoadWordTarget::BC => self.registers.set_bc(source_value),
-                            LoadWordTarget::DE => self.registers.set_de(source_value),
-                            LoadWordTarget::HL => self.registers.set_hl(source_value),
-                            LoadWordTarget::SP => self.sp = source_value,
-                            LoadWordTarget::HLI => self.bus.write_byte(self.registers.get_hl(), source_value)
+                            LoadWordTarget::BC => self.registers.set_bc(word),
+                            LoadWordTarget::DE => self.registers.set_de(word),
+                            LoadWordTarget::HL => self.registers.set_hl(word),
+                            LoadWordTarget::SP => self.sp = word,
                         };
-                        match source {
-                            LoadWordSource::D8 => (self.pc.wrapping_add(2), 8),
-                            LoadWordSource::HLI => (self.pc.wrapping_add(1), 8),
-                            _                  => (self.pc.wrapping_add(1), 4)
-                        }
+                        (self.pc.wrapping_add(3), 12)
                     }
                 }
             }
         }
 
+    }
+    #[[inline(always)]]
+    fn read_next_word(&mut self) -> u16 {
+        ((self.bus.read_byte(self.pc + 2) as u16) << 8) | (self.bus.read_byte(self.pc + 1) as u16)
     }
     #[inline(always)]
     fn read_next_byte(&mut self) -> u8 {

@@ -15,14 +15,11 @@ pub enum LoadByteSource {
     A, B, C, D, E, H, L, D8, HLI
 }
 pub enum LoadWordTarget {
-    BC, DE, HL, SP, D8, HLI
-}
-pub enum LoadWordSource {
-    BC, DE, HL, SP, D8, HLI
+    BC, DE, HL, SP
 }
 pub enum LoadType {
     Byte(LoadByteTarget, LoadByteSource),
-    Word(LoadWordTarget, LoadWordSource),
+    Word(LoadWordTarget),
     AFromIndirect(LoadByteTarget, LoadByteSource),
     IndirectFromA(LoadByteTarget, LoadByteSource),
     AFromByteAddress(LoadByteTarget, LoadByteSource),
