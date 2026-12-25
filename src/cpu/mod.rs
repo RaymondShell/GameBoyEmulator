@@ -37,7 +37,7 @@ macro_rules! arithmetic_instruction {
 }
 
 struct CPU {
-    registers: register::Registers
+    registers: register::Registers,
 }
 
 impl CPU {
@@ -53,12 +53,24 @@ impl CPU {
     fn add_without_carry(&mut self, value: u8) -> u8 {
         self.add(value, false)
     }
-    fn add(&mut self, value: u8, add_without_carry: bool) -> u8 {
-        let (new_value, did_overflow) = self.registers.a.overflowing_add(value);
-        self.registers.f.zero = new_value == 0;
+    #[inline(always)]
+    fn add_with_carry(&mut self, value: u8) -> u8 {
+        self.add(value, true)
+    }
+    #[inline(always)]
+    fn add(&mut self, value: u8, add_carry: bool) -> u8 {
+        let additional_carry = if add_carry &&  self.registers.f.carry {
+            1
+        } else {
+            0
+        };
+        let (add, carry) = self.registers.a.overflowing_add(value);
+        let (add2, carry2) = add.overflowing_add(additional_carry);
+        self.registers.f.zero = add2 == 0;
         self.registers.f.subtract = false;
-        self.registers.f.carry = did_overflow;
-        self.registers.f.half_carry = (self.registers.a & 0xF) + (value & 0xF) > 0xF;
-        new_value
+        self.registers.f.carry = carry || carry2;
+        self.registers.f.half_carry =
+            ((self.registers.a & 0xF) + (value & 0xF) + additional_carry) > 0xF;
+        add2
     }
 }
